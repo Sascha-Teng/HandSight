@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HandSight · 计算机视觉游乐场</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar"><div><p class="eyebrow">COMPUTER VISION PLAYGROUND</p><h1>HandSight</h1></div><div class="status" id="status" aria-live="polite"><span></span>等待启动</div></header>
+    <section class="hero">
+      <div class="intro"><p class="eyebrow">探索你的视觉能力</p><h2>让摄像头看见<br><em>你的动作。</em></h2><p class="description">从实时手部骨架开始，逐步探索手势、空间和互动小游戏。所有画面只在你的浏览器本地处理。</p><button id="startButton" type="button">开启摄像头 <span>→</span></button><p class="hint">首次使用时，请在浏览器提示中允许摄像头权限。</p></div>
+      <div class="camera-card">
+        <div class="game-bar" id="gameBar" hidden><div class="player-score left"><span>玩家 1</span><strong id="scoreLeft">0</strong></div><div class="round-status"><b id="gameMessage">等待两位玩家加入</b><small id="roundInfo">三局两胜 · 先挥手确认</small></div><div class="player-score right"><strong id="scoreRight">0</strong><span>玩家 2</span></div></div>
+        <div class="draw-bar" id="drawBar" hidden><span class="draw-title">隔空画板</span><div class="color-picker" aria-label="选择颜色"><button class="color-dot active" type="button" data-color="#f7ffae" style="--dot:#f7ffae" aria-label="黄色"></button><button class="color-dot" type="button" data-color="#9ce8d9" style="--dot:#9ce8d9" aria-label="薄荷绿"></button><button class="color-dot" type="button" data-color="#82b7ff" style="--dot:#82b7ff" aria-label="蓝色"></button><button class="color-dot" type="button" data-color="#ff9db5" style="--dot:#ff9db5" aria-label="粉色"></button></div><button class="tool-button" id="clearButton" type="button">清空</button><button class="tool-button" id="saveButton" type="button">保存画作</button></div>
+        <div class="camera-frame" id="cameraFrame"><video id="inputVideo" playsinline muted></video><canvas id="outputCanvas"></canvas><div class="empty-state"><div class="hand-icon">✋</div><p>准备捕捉手部动作</p></div></div>
+        <div class="camera-footer"><span id="handCount">未检测到手</span><button class="reset-button" id="resetButton" type="button" hidden>再来一局</button><span class="privacy">● 本地处理</span></div>
+      </div>
+    </section>
+
+    <section class="feature-section" aria-labelledby="featureTitle">
+      <div class="feature-heading"><div><p class="eyebrow">选择一个实验</p><h3 id="featureTitle">视觉能力实验室</h3></div><p id="featureDescription">实时查看手部 21 个关键点和骨架连接。</p></div>
+      <div class="feature-grid">
+        <button class="feature-button active" type="button" data-feature="skeleton"><span>01</span><b>手部骨架</b><small>实时追踪 21 个关键点</small></button>
+        <button class="feature-button" type="button" data-feature="rps"><span>02</span><b>剪刀石头布</b><small>双人挥手加入对战</small></button>
+        <button class="feature-button" type="button" data-feature="draw"><span>03</span><b>隔空画板</b><small>食指作画，两指暂停</small></button>
+        <div class="feature-button coming"><span>04</span><b>手势相机</b><small>即将到来</small></div>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
