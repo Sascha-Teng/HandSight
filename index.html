@@ -1,36 +1,162 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HandSight · 计算机视觉游乐场</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ff6a3d">
+  <title>画有意思 · 多人你画我猜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=airboard-4">
 </head>
 <body>
-  <main class="app-shell">
-    <header class="topbar"><div><p class="eyebrow">COMPUTER VISION PLAYGROUND</p><h1>HandSight</h1></div><div class="status" id="status" aria-live="polite"><span></span>等待启动</div></header>
-    <section class="hero">
-      <div class="intro"><p class="eyebrow">探索你的视觉能力</p><h2>让摄像头看见<br><em>你的动作。</em></h2><p class="description">从实时手部骨架开始，逐步探索手势、空间和互动小游戏。所有画面只在你的浏览器本地处理。</p><button id="startButton" type="button">开启摄像头 <span>→</span></button><p class="hint">首次使用时，请在浏览器提示中允许摄像头权限。</p></div>
-      <div class="camera-card">
-        <div class="game-bar" id="gameBar" hidden><div class="player-score left"><span>玩家 1</span><strong id="scoreLeft">0</strong></div><div class="round-status"><b id="gameMessage">等待两位玩家加入</b><small id="roundInfo">三局两胜 · 先挥手确认</small></div><div class="player-score right"><strong id="scoreRight">0</strong><span>玩家 2</span></div></div>
-        <div class="draw-bar" id="drawBar" hidden><span class="draw-title">隔空画板</span><div class="color-picker" aria-label="选择颜色"><button class="color-dot active" type="button" data-color="#f7ffae" style="--dot:#f7ffae" aria-label="黄色"></button><button class="color-dot" type="button" data-color="#9ce8d9" style="--dot:#9ce8d9" aria-label="薄荷绿"></button><button class="color-dot" type="button" data-color="#82b7ff" style="--dot:#82b7ff" aria-label="蓝色"></button><button class="color-dot" type="button" data-color="#ff9db5" style="--dot:#ff9db5" aria-label="粉色"></button></div><button class="tool-button" id="clearButton" type="button">清空</button><button class="tool-button" id="saveButton" type="button">保存画作</button></div>
-        <div class="camera-frame" id="cameraFrame"><video id="inputVideo" playsinline muted></video><canvas id="outputCanvas"></canvas><div class="empty-state"><div class="hand-icon">✋</div><p>准备捕捉手部动作</p></div></div>
-        <div class="camera-footer"><span id="handCount">未检测到手</span><button class="reset-button" id="resetButton" type="button" hidden>再来一局</button><span class="privacy">● 本地处理</span></div>
+  <div class="noise"></div>
+
+  <main id="lobbyView" class="lobby-view">
+    <nav class="lobby-nav">
+      <a class="brand" href="#" aria-label="画有意思首页">
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span>画有意思</span>
+      </a>
+      <span class="online-pill"><i></i> 好友在线，随时开画</span>
+    </nav>
+
+    <section class="lobby-hero">
+      <div class="hero-copy">
+        <p class="kicker"><span>✦</span> 计算机视觉 · 隔空作画</p>
+        <h1>伸出手指，<br><em>隔空就能画。</em></h1>
+        <p class="hero-desc">摄像头实时追踪你的手部关键点，用真实食指在空中画画。和朋友视频连线，猜得越快，分数越高。</p>
+        <div class="quick-points">
+          <span><b>21</b> 手部关键点</span><span><b>80</b> 秒作画</span><span><b>6</b> 人同乐</span>
+        </div>
+      </div>
+
+      <div class="join-card">
+        <div class="card-doodle doodle-one">⌁</div>
+        <div class="card-doodle doodle-two">✦</div>
+        <div class="join-heading">
+          <span class="step-badge">01</span>
+          <div><p>先给自己取个名字</p><h2>准备好了吗？</h2></div>
+        </div>
+        <label class="field-label" for="nameInput">你的昵称</label>
+        <div class="input-shell"><span>☺</span><input id="nameInput" maxlength="12" autocomplete="nickname" placeholder="比如：灵魂画手小王"></div>
+        <button id="createButton" class="primary-button" type="button">创建新房间 <span>↗</span></button>
+        <div class="divider"><span>或者用房间码加入</span></div>
+        <div class="join-row">
+          <input id="roomInput" maxlength="6" autocomplete="off" placeholder="输入 6 位房间码">
+          <button id="joinButton" type="button">加入房间</button>
+        </div>
+        <button id="demoButton" class="demo-button" type="button">体验单机隔空画板 <span>→</span></button>
+        <p id="lobbyError" class="form-error" role="alert"></p>
       </div>
     </section>
 
-    <section class="feature-section" aria-labelledby="featureTitle">
-      <div class="feature-heading"><div><p class="eyebrow">选择一个实验</p><h3 id="featureTitle">视觉能力实验室</h3></div><p id="featureDescription">实时查看手部 21 个关键点和骨架连接。</p></div>
-      <div class="feature-grid">
-        <button class="feature-button active" type="button" data-feature="skeleton"><span>01</span><b>手部骨架</b><small>实时追踪 21 个关键点</small></button>
-        <button class="feature-button" type="button" data-feature="rps"><span>02</span><b>剪刀石头布</b><small>双人挥手加入对战</small></button>
-        <button class="feature-button" type="button" data-feature="draw"><span>03</span><b>隔空画板</b><small>食指作画，两指暂停</small></button>
-        <div class="feature-button coming"><span>04</span><b>手势相机</b><small>即将到来</small></div>
+    <footer class="lobby-footer"><span>无需下载 · 打开摄像头就能玩</span><span>推荐 2—6 位朋友一起</span></footer>
+  </main>
+
+  <main id="gameView" class="game-view" hidden>
+    <header class="game-header">
+      <div class="brand compact"><span class="brand-mark"><i></i><i></i><i></i></span><span>画有意思</span></div>
+      <div class="round-track">
+        <div class="round-copy"><span id="roundLabel">第 1 / 2 轮</span><b id="turnLabel">等待开始</b></div>
+        <div class="track"><i id="roundProgress"></i></div>
       </div>
+      <div class="header-actions">
+        <button id="soundButton" class="icon-button active" type="button" title="声音">♪</button>
+        <button id="cameraButton" class="icon-button" type="button" title="摄像头">◉</button>
+        <button id="leaveButton" class="leave-button" type="button">退出</button>
+      </div>
+    </header>
+
+    <section class="game-layout">
+      <aside class="players-panel">
+        <div class="panel-title"><div><span>PLAYERS</span><h2>玩家</h2></div><b id="playerCount">0 / 6</b></div>
+        <div id="playersList" class="players-list"></div>
+        <div class="invite-card">
+          <span>邀请朋友</span>
+          <button id="copyRoomButton" type="button"><b id="roomCode">------</b><i>复制</i></button>
+          <small>分享房间码，一起加入</small>
+        </div>
+      </aside>
+
+      <section class="play-stage">
+        <div class="stage-topline">
+          <div id="phaseStatus" class="phase-status"><span></span> 等待玩家加入</div>
+          <div id="wordHint" class="word-hint">题目：<b>等待开始</b></div>
+          <div class="timer"><span id="timerText">--</span><small>秒</small></div>
+        </div>
+
+        <div class="canvas-shell">
+          <video id="drawerVideo" class="drawer-video" autoplay playsinline muted></video>
+          <canvas id="drawCanvas"></canvas>
+          <canvas id="gestureCanvas" class="gesture-canvas"></canvas>
+          <div id="visionHud" class="vision-hud" hidden><i></i><span id="visionStatus">正在启动手势识别…</span></div>
+          <div id="gestureGuide" class="gesture-guide" hidden>
+            <span><i class="finger one">☝</i><b>食指</b>落笔</span>
+            <span><i class="finger">✌</i><b>双指</b>暂停</span>
+            <span><i class="finger">✋</i><b>张掌</b>擦除</span>
+          </div>
+          <div id="canvasEmpty" class="canvas-empty"><span>☝</span><b>隔空画板已经准备好啦</b><small>轮到画手时，摄像头会识别真实手指轨迹</small></div>
+          <div id="waitingOverlay" class="waiting-overlay">
+            <div class="waiting-art"><i></i><i></i><i></i><span>☁</span></div>
+            <h3 id="waitingTitle">等朋友们集合</h3>
+            <p id="waitingText">至少需要 2 位玩家才能开始游戏</p>
+            <button id="startGameButton" class="primary-button small" type="button" disabled>开始游戏</button>
+          </div>
+          <div id="choiceOverlay" class="choice-overlay" hidden>
+            <p>轮到你画啦</p><h3>选一个题目</h3>
+            <div id="wordChoices" class="word-choices"></div>
+            <small>选好后，其他人只会看到字数提示</small>
+          </div>
+          <div id="turnOverlay" class="turn-overlay" hidden><span id="turnEmoji">🎉</span><h3 id="turnResult">太棒了！</h3><p id="turnDetail"></p></div>
+        </div>
+
+        <div id="toolbar" class="toolbar disabled">
+          <div class="tool-group colors" id="colorTools">
+            <button class="color active" style="--color:#202532" data-color="#202532" aria-label="黑色"></button>
+            <button class="color" style="--color:#f0523d" data-color="#f0523d" aria-label="红色"></button>
+            <button class="color" style="--color:#ffb82e" data-color="#ffb82e" aria-label="黄色"></button>
+            <button class="color" style="--color:#4caf72" data-color="#4caf72" aria-label="绿色"></button>
+            <button class="color" style="--color:#448ee4" data-color="#448ee4" aria-label="蓝色"></button>
+            <button class="color" style="--color:#8d61d9" data-color="#8d61d9" aria-label="紫色"></button>
+          </div>
+          <div class="tool-separator"></div>
+          <div class="air-tool"><i></i><span><b>隔空画笔</b><small>跟随你的食指</small></span></div>
+          <div class="tool-separator"></div>
+          <button class="tool icon-only" id="undoButton" type="button" title="撤销">↶</button>
+          <button class="tool icon-only" id="clearButton" type="button" title="清空">⌫</button>
+        </div>
+      </section>
+
+      <aside class="social-panel">
+        <section class="video-section">
+          <div class="panel-title"><div><span>LIVE</span><h2>大家的视频</h2></div><b class="live-dot">● LIVE</b></div>
+          <div id="videoGrid" class="video-grid"></div>
+        </section>
+        <section class="chat-section">
+          <div class="chat-title"><h2>猜猜是什么</h2><span>答案直接发这里</span></div>
+          <div id="messages" class="messages"><div class="system-message">游戏开始后，在这里输入答案</div></div>
+          <form id="guessForm" class="guess-form">
+            <input id="guessInput" maxlength="24" autocomplete="off" placeholder="输入你的答案…" disabled>
+            <button type="submit" disabled>➤</button>
+          </form>
+        </section>
+      </aside>
     </section>
   </main>
-  <script src="app.js"></script>
+
+  <div id="toast" class="toast" role="status"></div>
+  <video id="gestureVideo" class="gesture-source" autoplay playsinline muted aria-hidden="true"></video>
+
+  <template id="playerTemplate">
+    <article class="player-row"><div class="avatar"><span></span><i></i></div><div class="player-name"><b></b><small></small></div><strong>0</strong></article>
+  </template>
+  <template id="videoTemplate">
+    <article class="video-tile"><video autoplay playsinline></video><div class="video-placeholder"><span></span><b></b></div><label></label><i class="mic-state">♪</i></article>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="/game.bundle.js?v=airboard-5"></script>
 </body>
 </html>

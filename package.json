@@ -1,0 +1,21 @@
+{
+  "name": "draw-together",
+  "version": "1.0.0",
+  "private": true,
+  "description": "多人实时视频你画我猜",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check app.js",
+    "test": "node tests/integration.js"
+  },
+  "engines": { "node": ">=22 <25" },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}
